@@ -52,7 +52,7 @@ p{line-height:1.5;color:#58636a;margin:10px 0 0}
 .row{justify-content:center;margin-top:18px;gap:12px}
 .die{width:58px;height:58px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px;place-items:center;background:linear-gradient(135deg,white,#fff8e7);border:1px solid #dbcdb4;box-shadow:0 4px 0 #d5c7ac,0 6px 9px #41321820;border-radius:16px}
 .die{transition:opacity .18s,box-shadow .18s}
-.die.used{opacity:.5;box-shadow:0 1px 0 #d5c7ac}
+
 .die i{width:75%;aspect-ratio:1;background:#233746;border-radius:50%}
 
 .line{padding:7px 0;font-weight:600}
@@ -97,6 +97,26 @@ h1{font-size:32px}header{margin-bottom:12px}nav{gap:6px}button{padding:0 10px;fo
 #actions button{margin-top:8px;background:#105549;color:white;padding:0 12px;border:0}
 #actions button:only-child{min-width:100px}
 @media(max-width:560px){#actions button{padding:0 8px}}
+@keyframes signal{
+ 0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 4px #087360,0 3px 8px #18382c44}
+ 50%{box-shadow:0 0 0 3px #fff6bd,0 0 0 6px #f5ab1c,0 0 18px 6px #ffcd4f99}
+}
+body:not(.moving) :is(.die.ready,.pawn.movable){animation:signal 1.25s ease-in-out infinite}
+.die.ready{background:#fff8cd;border-color:#146554}
+.pair{gap:15px}
+.moving :is(.pawn,.tile,.die,#actions button){pointer-events:none}
+.moving .pawn.movable{background:none;outline:none;box-shadow:none}
+.tile.suggested{background-color:#aaf2d6!important;outline:2px solid #086452;outline-offset:-2px}
+.tile.combined:after{width:98%;height:80%;max-width:none;aspect-ratio:auto;border-radius:5px;font-size:clamp(9px,1.6vw,14px);background:#273d62;letter-spacing:-.05em}
+.tile.combined.occupied:after{height:56%;top:-5%}
+.center.combined:after{width:62%;height:42%}
+#actions{max-height:148px;overflow:auto;padding-bottom:2px}
+#actions button{margin-top:3px;padding:0 9px}
+#actions button.combo{background:#273d62}
+.controls>div:first-child{min-width:0}
+@media(prefers-reduced-motion:reduce){
+ body:not(.moving) :is(.die.ready,.pawn.movable){animation:none;box-shadow:0 0 0 3px #ffbf35}
+}
 </style></head>
 <body><main><header><h1>Pachisi<span>.</span></h1><nav><button id="undo" aria-label="Undo">↶ Undo</button><button id="reset">New game</button></nav></header>
 <div class="layout"><div class="frame"><div id="board" aria-label="Pachisi board"></div></div>
@@ -258,8 +278,91 @@ function opening(s,a,b){
  if(s.contenders.length===1){s.phase='roll';s.message+=' — '+names[s.turn]+' starts.'}
  else s.message+=' — tie. Roll again.';
 }
+// Extend only a single pawn's legal moves within this roll. Bonuses stay separate.
+function combinations(s,i,first){
+ const paths=[];
+ function visit(current,options,parts){
+  for(const m of options){
+   if(m.i!==i)continue;
+   const steps=[...parts,m],next=apply(current,m);
+   const label=steps.map(x=>x.steps).join('+');
+   paths.push({steps,label,id:position(i,m.to),end:next});
+   if(next.moves.length)visit(next,legal(next),steps);
+  }
+ }
+ visit(s,first,[]);
+ return paths.sort((a,b)=>a.steps.length-b.steps.length);
+}
+let plans=[],busy=false;
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pawnNodes(){
+ return new Map([...board.querySelectorAll('.pawn')].map(el=>[+el.dataset.piece,el]));
+}
+function centers(){
+ return new Map([...pawnNodes()].map(([i,el])=>[i,[el.style.top,el.style.left]]));
+}
+function lockMotion(animations){
+ if(!animations.length)return;
+ busy=true;
+ document.body.classList.add('moving');
+ Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+  document.body.classList.remove('moving');
+  busy=false;
+ });
+}
+function flyBack(el,origin,delay){
+ const [top,left]=origin;
+ const mid=(a,b)=>(parseFloat(a)+parseFloat(b))/2;
+ const y=mid(top,el.style.top);
+ return el.animate([
+  {top,left,transform:'translate(-50%,-50%) scale(.48)'},
+  {top:(y>22?y-16:y+14)+'%',left:mid(left,el.style.left)+'%',transform:'translate(-50%,-50%) rotate(-22deg) scale(1.24)',filter:'drop-shadow(0 10px 6px #15243855)'},
+  {top:el.style.top,left:el.style.left,transform:'translate(-50%,-50%) scale(1)'}
+ ].map(frame=>({...frame,zIndex:12})),{duration:570,delay,fill:'backwards',easing:'ease-in-out'});
+}
+function animateMove(before,plan,from){
+ if(reduced())return;
+ const nodes=pawnNodes(),i=plan.steps[0].i,el=nodes.get(i);
+ const [top,left]=before.get(i),animations=[];
+ const frames=[{top,left,scale:from===-1?2:1,time:0}];
+ let t=0;
+ for(const move of plan.steps){
+  const speed=move.steps>10?64:108;
+  for(let n=from+1;n<=move.to;n++){
+   const final=n===plan.steps.at(-1).to;
+   const [r,c]=places.get(position(i,n));
+   const y=final?el.style.top:pct(r),x=final?el.style.left:pct(c);
+   const prev=frames.at(-1),duration=n===0?320:speed;
+   frames.push({top:((parseFloat(prev.top)+parseFloat(y))/2-(n===0?5:1.1))+'%',left:((parseFloat(prev.left)+parseFloat(x))/2)+'%',scale:n===0?1.6:1.16,time:t+duration/2});
+   t+=duration;
+   frames.push({top:y,left:x,scale:1,time:t});
+  }
+  if(move.hit!==undefined)animations.push(flyBack(nodes.get(move.hit),before.get(move.hit),t));
+  from=move.to;
+  if(move!==plan.steps.at(-1)){
+   t+=move.hit!==undefined?320:150;
+   frames.push({...frames.at(-1),time:t});
+  }
+ }
+ animations.push(el.animate(frames.map(({top,left,scale,time})=>({
+  top,left,transform:'translate(-50%,-50%) scale('+scale+')',offset:time/t,zIndex:10
+ })),{duration:t}));
+ lockMotion(animations);
+}
+function playPlan(plan){
+ if(busy||!plans.includes(plan))return;
+ const before=centers(),from=state.pieces[selected];
+ history.push(state);
+ state=plan.end;
+ const notes=plan.steps.flatMap(m=>m.hit!==undefined?[names[state.turn]+' captured '+names[owner(m.hit)]+'. +20.']:m.to===HOME?[names[state.turn]+' reached Home. +10.']:[]);
+ state.message=notes.join(' ')||(state.phase==='bonus'?'Bonus taken.':'');
+ selected=null;lastTap=null;advance();render();
+ animateMove(before,plan,from);
+}
 function rollDice(){
+ if(busy)return;
  if(!state||!['opening','roll'].includes(state.phase))return;
+ const before=centers(),previous=state.pieces.slice();
  const s=state;
  history=[];selected=null;lastTap=null;
  const [a,b]=s.dice=[1,2].map(()=>1+Math.floor(Math.random()*6));
@@ -281,21 +384,29 @@ function rollDice(){
   advance();
  }
  render();
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-  document.querySelectorAll('.die').forEach(el=>el.animate([{transform:'rotate(-24deg) scale(.8)'},{transform:'rotate(15deg) translateY(-8px)'},{transform:'none'}],280));
+ if(reduced())return;
+ const rolls=[...document.querySelectorAll('.die')].map((el,i)=>{
+  const dir=i?1:-1;
+  return el.animate([
+   {transform:'none'},
+   {transform:'translate('+dir*8+'px,-16px) perspective(240px) rotateX(210deg) rotateZ('+dir*105+'deg)'},
+   {transform:'translateY(3px) perspective(240px) rotateX(360deg) rotateZ('+dir*190+'deg)'},
+   {transform:'translateY(-6px) perspective(240px) rotateX(545deg) rotateZ('+dir*310+'deg)'},
+   {transform:'perspective(240px) rotateX(720deg) rotateZ('+dir*360+'deg)'}
+  ],{duration:520+i*70,easing:'ease-out'});
+ });
+ for(const [i,el] of pawnNodes()){
+  if(s.pieces[i]===-1 && previous[i]>=0)rolls.push(flyBack(el,before.get(i),590));
+ }
+ lockMotion(rolls);
 }
 function interact(id,piece){
- if(!state || !choices.length)return;
+ if(busy||!state || !choices.length)return;
  const now=performance.now();
  if(selected!==null && selected===piece && lastTap && now-lastTap<450 && state.pieces[piece]===-1)id=routes[state.turn][0];
- const move=choices.find(m=>m.i===selected && position(m.i,m.to)===id);
- if(move){
-  history.push(state);
-  state=apply(state,move);
-  state.message=move.hit!==undefined?names[state.turn]+' captured '+names[owner(move.hit)]+'. +20.':
-   move.to===HOME?names[state.turn]+' reached Home. +10.':state.phase==='bonus'?'Bonus taken.':'';
-  selected=null;lastTap=null;advance();
- }else{
+ const plan=plans.find(m=>m.id===id);
+ if(plan)return playPlan(plan);
+ {
   const pawnIndex=piece??choices.find(m=>position(m.i,state.pieces[m.i])===id)?.i;
   selected=selected!==pawnIndex&&choices.some(m=>m.i===pawnIndex)?pawnIndex:null;
   lastTap=now;
@@ -306,12 +417,15 @@ function render(){
  if(!state)return;
  const s=state,p=s.turn;
  choices=legal(s);
+ plans=selected===null?[]:combinations(s,selected,choices);
  const locations=s.pieces.map((n,i)=>s.players.includes(owner(i))?position(i,n):null);
  for(const [id,tile] of tiles){
-  const move=choices.find(m=>m.i===selected&&position(m.i,m.to)===id);
+  const move=plans.find(m=>m.id===id);
+  tile.classList.toggle('combined',!!move && move.steps.length>1);
   tile.classList.toggle('suggested',!!move);
   tile.classList.toggle('occupied',locations.includes(id));
-  tile.dataset.steps=move?.steps??'';
+  tile.dataset.steps=move?(move.label.length<=3?move.label:move.steps.reduce((n,m)=>n+m.steps,0)):'';
+  tile.title=plans.filter(m=>m.id===id).map(m=>m.label).join(' or ');
   tile.tabIndex=move?0:-1;
  }
  board.querySelectorAll('.pawn').forEach(el=>el.remove());
@@ -321,6 +435,8 @@ function render(){
   const cols=Math.max(2,Math.ceil(Math.sqrt(group.length))),spacing=(id==='home'?2.8:4.8)/cols;
   group.forEach((i,k)=>{
    const el=document.createElement('button'),p=owner(i);
+   el.dataset.piece=i;
+   if(id.startsWith('b'))k=i%4;
    const y=id==='home'&&group.length===1?r:base?r+(Math.floor(k/cols)-(cols-1)/2)*spacing:r;
    const x=paired?c+(k-.5)*.5:id==='home'&&group.length===1?c:base?c+(k%cols-(cols-1)/2)*spacing:c;
    const movable=choices.some(m=>m.i===i);
@@ -346,10 +462,14 @@ function render(){
   'Moves left · '+s.moves.join(' · ')+'.';
  $('hint').textContent=[s.message,prompt,rolling||won?'':selected===null?'Choose a highlighted pawn.':'Tap a numbered square.'].filter(Boolean).join(' ');
  $('actions').replaceChildren();
- for(const m of choices.filter(m=>m.i===selected)){
+ for(const plan of plans){
   const button=document.createElement('button');
-  button.textContent=m.to===0?'Enter':(m.hit!==undefined?'Capture':m.to===HOME?'Home':'Move')+' '+m.steps;
-  button.onclick=()=>interact(position(m.i,m.to));
+  const m=plan.steps.at(-1);
+  const capture=plan.steps.some(step=>step.hit!==undefined);
+  const combo=plan.steps.length>1;
+  button.classList.toggle('combo',combo);
+  button.textContent=m.to===0?'Enter':(capture?'Capture ':m.to===HOME?'Home ':combo?'':'Move ')+plan.label;
+  button.onclick=()=>playPlan(plan);
   $('actions').append(button);
  }
  $('scores').innerHTML=s.players.map(q=>`<div class="line"><span class="mini">${pawn(q)}</span>${names[q]}<span class="score">${team(q).filter(i=>s.pieces[i]===HOME).length} / 4 home</span></div>`).join('');
@@ -359,13 +479,14 @@ function render(){
   const dots=['','5','19','159','1379','13579','134679'][value];
   el.innerHTML=[...dots].map(d=>`<i style="grid-area:${Math.ceil(d/3)}/${(d-1)%3+1}"></i>`).join('');
   el.disabled=!rolling;
-  el.classList.toggle('used',!opening&&rolling);
+  el.classList.toggle('ready',rolling);
   el.setAttribute('aria-label','Roll both dice. Die '+(index+1)+' shows '+value);
  });
  $('total').textContent=rolling?'Tap to roll':won?'Finished':'Total · '+(s.dice[0]+s.dice[1]);
  try{localStorage.setItem(key,JSON.stringify({state,history}))}catch{$('warning').hidden=false}
 }
 function setup(){
+ if(busy)return;
  const active=state?.players||[0,2];
  $('choices').innerHTML=names.map((name,p)=>`<label><span class="mini">${pawn(p)}</span>${name}<input type="checkbox" value="${p}" ${active.includes(p)?'checked':''}></label>`).join('');
  const picked=()=>order.filter(p=>$('choices').querySelector('[value="'+p+'"]').checked);
@@ -381,9 +502,9 @@ function setup(){
 $('popup').oncancel=e=>{if(!state)e.preventDefault()};
 $('cancel').onclick=()=>$('popup').close();
 $('reset').onclick=setup;
-$('undo').onclick=()=>{if(history.length){state=history.pop();selected=null;lastTap=null;render()}};
+$('undo').onclick=()=>{if(!busy&&history.length){state=history.pop();selected=null;lastTap=null;render()}};
 document.querySelectorAll('.die').forEach(button=>button.onclick=rollDice);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('popup').open){selected=null;render()}});
+document.addEventListener('keydown',e=>{if(!busy&&e.key==='Escape'&&!$('popup').open){selected=null;render()}});
 if(state)render();else setup();
 if(location.protocol!=='file:' && 'serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js')
