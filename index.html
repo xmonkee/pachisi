@@ -117,10 +117,13 @@ body:not(.moving) :is(.die.ready,.pawn.movable){animation:signal 1.25s ease-in-o
 @media(prefers-reduced-motion:reduce){
  body:not(.moving) :is(.die.ready,.pawn.movable){animation:none;box-shadow:0 0 0 3px #ffbf35}
 }
+.routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;z-index:4}
+#stops{color:#9d2333;font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+#stops div{margin-top:6px}
 </style></head>
 <body><main><header><h1>Pachisi<span>.</span></h1><nav><button id="undo" aria-label="Undo">↶ Undo</button><button id="reset">New game</button></nav></header>
 <div class="layout"><div class="frame"><div id="board" aria-label="Pachisi board"></div></div>
-<aside><section class="card controls"><div><small id="phase">Pass & play</small><h2 id="title">Your table</h2><p id="hint" aria-live="polite"></p><div id="actions"></div></div>
+<aside><section class="card controls"><div><small id="phase">Pass & play</small><h2 id="title">Your table</h2><p id="hint" aria-live="polite"></p><div id="actions"></div><div id="stops" aria-live="polite"></div></div>
 <div class="row"><div><div class="pair"><button class="die" type="button"></button><button class="die" type="button"></button></div><output id="total"></output></div></div></section>
 <section class="card" id="scores"></section><div class="key" id="key"></div><div id="offline" class="key" role="status"></div><div id="warning" hidden>Saving is unavailable in this browser.</div></aside></div>
 <dialog id="popup"><h2>Who’s playing?</h2><p>Choose 2–4 colors. Each player rolls for first turn.</p><div id="choices"></div><button id="start">Start game</button><button id="cancel">Cancel</button></dialog>
@@ -205,6 +208,86 @@ function rememberPairs(s){
   if(pair.length===2 && owner(pair[0])===s.turn && !s.pairs.some(a=>a[0]===pair[0]&&a[1]===pair[1]))s.pairs.push(pair);
  }
 }
+// Use the same first obstruction for the move validator and the route preview.
+function obstruction(s,i,to,map){
+ const route=routes[owner(i)];
+ for(let n=s.pieces[i]+1;n<=Math.min(HOME,to);n++){
+  if(map.get(route[n])?.length===2)return {at:n,reason:'Blockade'};
+ }
+ if(to>HOME)return {at:HOME,reason:'Past Home'};
+ const dest=route[to],other=map.get(dest)?.[0];
+ if(other===undefined)return;
+ if(to!==0 && owner(other)!==owner(i) && safety.has(dest))return {at:to,reason:'Occupied safe square'};
+ if(s.pairs.some(pair=>pair.includes(i)&&pair.includes(other)))return {at:to,reason:'Cannot rebuild blockade'};
+}
+function blockedPaths(s,i,paths){
+ const stops=new Map();
+ if(i==null||owner(i)!==s.turn||s.pieces[i]===HOME||!s.moves.length)return [];
+ function check(current,prefix){
+  const n=current.pieces[i],map=occupants(current.pieces);
+  if(n===HOME)return;
+  const entry=n<0;
+  if(entry && (current.phase!=='move'||!(current.moves.includes(5)||current.moves.reduce((a,b)=>a+b,0)===5)))return;
+  if(!entry && candidates(current).some(m=>m.to===0))return;
+  for(const step of new Set(entry?[5]:current.moves)){
+   const stop=obstruction(current,i,entry?0:n+step,map);
+   if(!stop)continue;
+   const label=[...prefix,step].join('+');
+   if(!stops.has(stop.at))stops.set(stop.at,{...stop,labels:new Set()});
+   stops.get(stop.at).labels.add(label);
+  }
+ }
+ check(s,[]);
+ for(const path of paths)if(path.end.moves.length)check(path.end,path.steps.map(m=>m.steps));
+ return [...stops.values()];
+}
+function drawRoutes(s,i,paths){
+ board.querySelector('.routes')?.remove();
+ $('stops').replaceChildren();
+ if(i===null)return;
+ const pawnEl=pawnNodes().get(i),start=s.pieces[i];
+ const origin=[pawnEl.style.left,pawnEl.style.top].map(v=>parseFloat(v)*19/100);
+ const stops=blockedPaths(s,i,paths);
+ const overlay=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ overlay.setAttribute('viewBox','0 0 19 19');
+ overlay.setAttribute('aria-hidden','true');
+ overlay.classList.add('routes');
+ function points(end){
+  return [origin,...routes[owner(i)].slice(start+1,end+1).map(id=>{
+   const [r,c]=places.get(id);
+   return [c,r];
+  })];
+ }
+ // All legal routes follow the same track. Draw the shared section only once.
+ let lines='',markers='';
+ if(paths.length){
+  const end=Math.max(...paths.map(path=>path.steps.at(-1).to));
+  const pts=points(end).join(' ');
+  lines+='<polyline points="'+pts+'" stroke="white" stroke-width=".24"/><polyline points="'+pts+'" stroke="#008969" stroke-width=".14"/>';
+ }
+ for(const stop of stops){
+  const pts=points(stop.at);
+  const [x,y]=pts.at(-1),[a,b]=pts.at(-2);
+  const length=Math.hypot(x-a,y-b),dx=(x-a)/length,dy=(y-b)/length;
+  // Keep the dashed line beside the playable route and the stop above the pawns.
+  const offset=paths.length ? .26 : 0;
+  const shifted=pts.map(([u,v],j)=>{
+   const [nx,ny]=pts[Math.min(j+1,pts.length-1)], [px,py]=pts[Math.max(j-1,0)];
+   const len=Math.hypot(nx-px,ny-py)||1;
+   return [u-offset*(ny-py)/len,v+offset*(nx-px)/len];
+  });
+  const inset=stop.at===HOME?1.04:.32;
+  const cx=x-dx*inset-dy*offset,cy=y-dy*inset+dx*offset;
+  shifted[shifted.length-1]=[cx,cy];
+  lines+='<polyline points="'+shifted.join(' ')+'" stroke="white" stroke-width=".21"/><polyline points="'+shifted.join(' ')+'" stroke="#b52235" stroke-width=".115" stroke-dasharray=".19 .16"/>';
+  markers+='<g transform="translate('+cx+' '+cy+')"><circle r=".322" fill="#ba2137" stroke="white" stroke-width=".065"/><path d="M-.12 -.12L.12 .12M.12 -.12L-.12 .12" stroke="white" stroke-width=".085"/></g>';
+  const note=document.createElement('div');
+  note.textContent='× '+[...stop.labels].join(', ')+' — '+stop.reason;
+  $('stops').append(note);
+ }
+ overlay.innerHTML=lines+markers;
+ board.append(overlay);
+}
 function candidates(s){
  const p=s.turn,route=routes[p],map=occupants(s.pieces),out=[];
  const entry=map.get(route[0])||[];
@@ -219,12 +302,8 @@ function candidates(s){
   if(n<0||n===HOME)continue;
   for(const steps of new Set(s.moves)){
    const to=n+steps;
-   if(to>HOME || route.slice(n+1,to+1).some(id=>map.get(id)?.length===2))continue;
-   const dest=route[to],other=map.get(dest)?.[0];
-   if(other!==undefined){
-    if(owner(other)!==p && safety.has(dest))continue;
-    if(owner(other)===p && s.pairs.some(pair=>pair.includes(i)&&pair.includes(other)))continue;
-   }
+   if(obstruction(s,i,to,map))continue;
+   const other=map.get(route[to])?.[0];
    out.push({i,to,steps,take:1,hit:owner(other)!==p?other:undefined});
   }
  }
@@ -408,7 +487,7 @@ function interact(id,piece){
  if(plan)return playPlan(plan);
  {
   const pawnIndex=piece??choices.find(m=>position(m.i,state.pieces[m.i])===id)?.i;
-  selected=selected!==pawnIndex&&choices.some(m=>m.i===pawnIndex)?pawnIndex:null;
+  selected=selected!==pawnIndex&&(choices.some(m=>m.i===pawnIndex)||blockedPaths(state,pawnIndex,[]).length)?pawnIndex:null;
   lastTap=now;
  }
  render();
@@ -451,6 +530,7 @@ function render(){
    board.append(el);
   });
  }
+ drawRoutes(s,selected,plans);
  const opening=s.phase==='opening',won=s.phase==='won',bonus=s.phase==='bonus',rolling=s.phase==='roll'||opening;
  const enter=choices.some(m=>m.to===0);
  $('phase').textContent=opening?'Roll for first':won?'Game over':bonus?(s.moves[0]===20?'Capture bonus':'Home bonus'):s.four?'Four-part doubles':s.streak?'Doubles · '+s.streak+' of 3':'Pass & play';
@@ -460,7 +540,7 @@ function render(){
  const prompt=won?'All four pawns are home.':rolling?(s.streak?'Tap the dice to roll again.':'Tap either die to roll.'):
   enter?'You must enter a pawn on 5.':bonus?'Move one pawn '+s.moves[0]+' spaces.':
   'Moves left · '+s.moves.join(' · ')+'.';
- $('hint').textContent=[s.message,prompt,rolling||won?'':selected===null?'Choose a highlighted pawn.':'Tap a numbered square.'].filter(Boolean).join(' ');
+ $('hint').textContent=[s.message,prompt,rolling||won?'':selected===null?'Choose a highlighted pawn.':plans.length?'Tap a numbered square.':'Choose another pawn.'].filter(Boolean).join(' ');
  $('actions').replaceChildren();
  for(const plan of plans){
   const button=document.createElement('button');
