@@ -22,6 +22,9 @@ button:active{filter:brightness(.93)}
 #board{position:relative;aspect-ratio:1;background:#fff7e5;isolation:isolate;user-select:none;-webkit-user-select:none}
 .tile{position:absolute;padding:0;min-height:0;border-radius:0;display:grid;place-items:center;border:0;background:transparent}
 .square{width:6.6667%;height:6.6667%;box-shadow:inset 0 0 0 .6px #b7a88c}
+.tile.suggested{outline:2px solid #16665b;outline-offset:-2px;box-shadow:inset 0 0 0 4px #acf3d6}
+.suggested:after{content:attr(data-steps);position:absolute;display:grid;place-items:center;width:72%;max-width:30px;aspect-ratio:1;border-radius:50%;background:#105549;color:white;font:bold clamp(12px,2vw,18px) system-ui;box-shadow:0 0 0 1px white;pointer-events:none;z-index:6}
+.suggested.occupied:after{right:0;top:0;width:53%;font-size:clamp(10px,1.5vw,14px)}
 .square svg:has(path[transform]){opacity:.45}
 .square svg{width:74%;height:74%}
 .base{width:40%;height:40%;background-color:var(--c);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='white' opacity='.19' d='M18 0Q18 18 36 18Q18 18 18 36Q18 18 0 18Q18 18 18 0Z'/%3E%3Ccircle cx='18' cy='18' r='2' fill='white' opacity='.22'/%3E%3C/svg%3E");background-size:16.666%}
@@ -121,7 +124,7 @@ state.second ??= 3;
 state.rollId ??= 0;
 state.used ??= false;
 const pct=x=>x/15*100+'%';
-const places=new Map();
+const places=new Map(), tiles=new Map();
 function tile(id,r,c,size,kind,label,html,style=''){
  const el=document.createElement('button');
  el.className='tile '+kind;
@@ -130,6 +133,7 @@ function tile(id,r,c,size,kind,label,html,style=''){
  el.innerHTML=html;
  el.onclick=()=>interact(id);
  board.append(el);
+ tiles.set(id,el);
  places.set(id,[r+size/2,c+size/2]);
 }
 bases.forEach(([r,c],p)=>{
@@ -189,7 +193,31 @@ function interact(id,piece){
  }
  render();
 }
+// Rotate the shared track so each route turns inward at its own lane.
+const routes=starts.map((start,p)=>[
+ ...Array.from({length:path.length},(_,i)=>String(path[(start+i+path.length-1)%path.length])),
+ ...lanes[p].map(String),'home'
+]);
+function showSuggestions(){
+ for(const tile of tiles.values()){
+  tile.classList.remove('suggested','occupied');
+  delete tile.dataset.steps;
+ }
+ if(selected===null || !state.rolled)return;
+ const route=routes[Math.floor(selected/4)];
+ const from=route.indexOf(state.pieces[selected]);
+ if(from<0)return;
+ for(const steps of new Set([state.die,state.second])){
+  const id=route[from+steps];
+  if(!id || full(id))continue;
+  const tile=tiles.get(id);
+  tile.dataset.steps=steps;
+  tile.classList.add('suggested');
+  tile.classList.toggle('occupied',state.pieces.includes(id));
+ }
+}
 function render(){
+ showSuggestions();
  board.querySelectorAll('.pawn').forEach(el=>el.remove());
  for(const [id,[r,c]] of places){
  const group=state.pieces.flatMap((v,i)=>v===id?[i]:[]);
