@@ -21,25 +21,31 @@ button:active{filter:brightness(.93)}
 .frame:before{content:'';position:absolute;inset:1%;border:1px solid #d6ad65;border-radius:9px;pointer-events:none}
 #board{position:relative;aspect-ratio:1;background:#fff7e5;isolation:isolate;user-select:none;-webkit-user-select:none}
 .tile{position:absolute;padding:0;min-height:0;border-radius:0;display:grid;place-items:center;border:0;background:transparent}
-.square{width:5.26316%;height:5.26316%;box-shadow:inset 0 0 0 .6px #b7a88c}
+.square{box-shadow:inset 0 0 0 .6px #b7a88c}
 .tile.suggested{outline:2px solid #16665b;outline-offset:-2px;box-shadow:inset 0 0 0 4px #acf3d6}
 .suggested:after{content:attr(data-steps);position:absolute;display:grid;place-items:center;width:72%;max-width:30px;aspect-ratio:1;border-radius:50%;background:#105549;color:white;font:bold clamp(12px,2vw,18px) system-ui;box-shadow:0 0 0 1px white;pointer-events:none;z-index:6}
 .suggested.occupied:after{right:0;top:0;width:53%;font-size:clamp(10px,1.5vw,14px)}
 .square svg:has(path[transform]){opacity:.45}
-.square svg{width:74%;height:74%}
-.base{width:42.10526%;height:42.10526%;background-color:var(--c);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='white' opacity='.19' d='M18 0Q18 18 36 18Q18 18 18 36Q18 18 0 18Q18 18 18 0Z'/%3E%3Ccircle cx='18' cy='18' r='2' fill='white' opacity='.22'/%3E%3C/svg%3E");background-size:16.666%}
+.square svg{position:absolute;width:85%;height:85%}
+.square.wide.suggested:not(.combined):after{width:auto;height:88%;max-width:none}
+.square.wide.occupied.suggested:not(.combined):after{height:72%}
+.square.tall.combined:after{height:55%;font-size:clamp(8px,1.25vw,13px)}
+.square.tall.occupied.suggested:not(.combined):after{width:82%}
+.pawn.wide:before{inset:0 -50%}
+.pawn.tall:before{inset:-50% 0}
+.base{background-color:var(--c);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='white' opacity='.19' d='M18 0Q18 18 36 18Q18 18 18 36Q18 18 0 18Q18 18 18 0Z'/%3E%3Ccircle cx='18' cy='18' r='2' fill='white' opacity='.22'/%3E%3C/svg%3E");background-size:16.666%}
 .base:before,.base:after{content:'';position:absolute;inset:5%;border:1px solid #fff5ca99;border-radius:5%}
 .base:after{inset:15%;background:#fff5db;border-radius:30%;box-shadow:0 0 0 3px #fff5db66,inset 0 0 0 4px #fff5db,inset 0 0 0 5px var(--c)}
 .socket{position:absolute;width:12%;height:12%;border-radius:50%;background:var(--c);opacity:.18;z-index:1}
-.center{width:15.78947%;height:15.78947%;background:conic-gradient(from 45deg,#3476b9 25%,#e9ab23 0 50%,#288263 0 75%,#cf4840 0)}
+.center{background:conic-gradient(from 45deg,#3476b9 25%,#e9ab23 0 50%,#288263 0 75%,#cf4840 0)}
 .center svg{width:75%;height:75%}
 .pawn{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:5.23%;height:5.23%;min-height:0;background:none;border:none;padding:0;z-index:3;border-radius:50%}
-.pawn.reserve{width:11%;height:11%}
+.pawn.reserve{width:9%;height:9%}
 .pawn svg,.mini{width:100%;height:100%;filter:drop-shadow(0 2px 1px #30241455);overflow:visible}
 .pawn.selected{outline:3px solid #172c42;background:#fff8d8;z-index:5;box-shadow:0 0 0 5px white}
-.pawn.paired{width:2.63158%;height:5.26316%;border-radius:25%}
+.pawn.paired{border-radius:25%}
 .pawn.paired:before{inset:0}
-.paired svg{width:130%;height:auto;position:absolute;pointer-events:none}
+
 .paired.selected{outline:2px solid #172c42;box-shadow:none}
 .pawn:before{content:'';position:absolute;inset:-15%}
 aside{display:grid;gap:20px}
@@ -157,17 +163,26 @@ function pawn(p){
  <path d="M29 26Q31 34 37 37Q31 41 20 41Q32 38 29 26M33 10Q34 20 21 21Q30 18 33 10" fill="#000" opacity=".2"/>`);
 }
 const pct=x=>x/19*100+'%';
+// Keep the logical 19-cell routes, but give the three central strips extra width.
+const stepSize=.86,corner=8*stepSize,laneWidth=(19-2*corner)/3;
+function edge(n){
+ if(n<=8)return n*stepSize;
+ if(n>=11)return 19-(19-n)*stepSize;
+ return corner+(n-8)*laneWidth;
+}
 const places=new Map(), tiles=new Map();
 function tile(id,r,c,size,kind,label,html,style=''){
  const el=document.createElement('button');
  el.className='tile '+kind;
  el.setAttribute('aria-label',label);
- el.style.cssText='top:'+pct(r)+';left:'+pct(c)+';'+style;
+ const top=edge(r),left=edge(c),width=edge(c+size)-left,height=edge(r+size)-top;
+ if(size===1)el.classList.add(width>height?'wide':'tall');
+ el.style.cssText='top:'+pct(top)+';left:'+pct(left)+';width:'+pct(width)+';height:'+pct(height)+';'+style;
  el.innerHTML=html;
  el.onclick=()=>interact(id);
  board.append(el);
  tiles.set(id,el);
- places.set(id,[r+size/2,c+size/2]);
+ places.set(id,[top+height/2,left+width/2]);
 }
 bases.forEach(([r,c],p)=>{
  const sockets=[0,1,2,3].map(i=>`<i class="socket" style="width:24%;height:24%;left:${23+i%2*30}%;top:${23+Math.floor(i/2)*30}%"></i>`).join('');
@@ -276,7 +291,7 @@ function drawRoutes(s,i,paths){
    const len=Math.hypot(nx-px,ny-py)||1;
    return [u-offset*(ny-py)/len,v+offset*(nx-px)/len];
   });
-  const inset=stop.at===HOME?1.04:.32;
+  const inset=stop.at===HOME?laneWidth*1.15:.29;
   const cx=x-dx*inset-dy*offset,cy=y-dy*inset+dx*offset;
   shifted[shifted.length-1]=[cx,cy];
   lines+='<polyline points="'+shifted.join(' ')+'" stroke="white" stroke-width=".21"/><polyline points="'+shifted.join(' ')+'" stroke="#b52235" stroke-width=".115" stroke-dasharray=".19 .16"/>';
@@ -511,19 +526,25 @@ function render(){
  for(const [id,[r,c]] of places){
   const group=locations.flatMap((v,i)=>v===id?[i]:[]);
   const base=isArea(id),paired=!base&&group.length===2;
-  const cols=Math.max(2,Math.ceil(Math.sqrt(group.length))),spacing=(id==='home'?2.8:4.8)/cols;
+  const wide=tiles.get(id).classList.contains('wide');
+  const cols=Math.max(2,Math.ceil(Math.sqrt(group.length))),spacing=(id==='home'?laneWidth*2.6:corner*.6)/cols;
   group.forEach((i,k)=>{
    const el=document.createElement('button'),p=owner(i);
    el.dataset.piece=i;
    if(id.startsWith('b'))k=i%4;
-   const y=id==='home'&&group.length===1?r:base?r+(Math.floor(k/cols)-(cols-1)/2)*spacing:r;
-   const x=paired?c+(k-.5)*.5:id==='home'&&group.length===1?c:base?c+(k%cols-(cols-1)/2)*spacing:c;
+   const inGrid=base && (id!=='home'||group.length>1);
+   const split=paired?(k-.5)*laneWidth/2:0;
+   const y=r+(inGrid?(Math.floor(k/cols)-(cols-1)/2)*spacing:wide?0:split);
+   const x=c+(inGrid?(k%cols-(cols-1)/2)*spacing:wide?split:0);
    const movable=choices.some(m=>m.i===i);
    el.className='pawn'+(paired?' paired':'')+(base?' reserve':'')+(selected===i?' selected':movable&&selected===null?' movable':'');
    el.style.cssText='top:'+pct(y)+';left:'+pct(x);
-   if(id==='home')el.style.width=el.style.height=pct(spacing*.9);
+   if(!base){
+    el.style.width=el.style.height=pct(stepSize);
+    if(!paired)el.classList.add(wide?'wide':'tall');
+   }else if(id==='home')el.style.width=el.style.height=pct(Math.min(spacing*.9,1.35));
    el.innerHTML=pawn(p);
-   if(paired)el.firstChild.style.transform='translateY('+(k?18:-18)+'%)';
+
    el.setAttribute('aria-label',nameOf(i));
    el.tabIndex=movable?0:-1;
    el.onclick=()=>interact(id,i);
