@@ -56,11 +56,9 @@ p{line-height:1.5;color:#58636a;margin:10px 0 0}
 .pair{display:flex;gap:8px}
 #total{display:block;font-size:13px;font-weight:600;color:#956333;text-align:center;margin-top:8px}
 .row{justify-content:center;margin-top:18px;gap:12px}
-.die{width:58px;height:58px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px;place-items:center;background:linear-gradient(135deg,white,#fff8e7);border:1px solid #dbcdb4;box-shadow:0 4px 0 #d5c7ac,0 6px 9px #41321820;border-radius:16px}
-.die{transition:opacity .18s,box-shadow .18s}
-
-.die i{width:75%;aspect-ratio:1;background:#233746;border-radius:50%}
-
+.die{position:relative;width:68px;height:68px;padding:0;border:0;border-radius:18px;background:transparent;overflow:visible}
+.die canvas{position:absolute;width:200%;height:200%;inset:-50%;pointer-events:none}
+.die:active{filter:none}
 .line{padding:7px 0;font-weight:600}
 .line+.line{border-top:1px solid #e8dfce}
 .mini{width:32px;height:32px}
@@ -80,11 +78,11 @@ aside{gap:12px}.card{padding:15px}.controls{display:grid;grid-template-columns:1
 @media(max-width:560px){
 h1{font-size:32px}header{margin-bottom:12px}nav{gap:6px}button{padding:0 10px;font-size:13px}
 .controls{grid-template-columns:1fr auto;padding:12px;gap:8px}.row{flex-direction:column;gap:9px}
-.die{width:50px;height:50px;padding:6px;border-radius:11px}
+.die{width:52px;height:52px;border-radius:13px}
 .line{gap:5px;font-size:13px}.score{font-size:12px}.mini{width:24px;height:24px}.key{font-size:12px}
 }
 @media(orientation:landscape) and (max-height:600px){
-.layout{grid-template-columns:1fr 235px}.frame{width:min(100%,calc(100svh - 80px))}header{margin-bottom:8px}h1{font-size:30px}main{padding:6px 0}.controls{display:block;padding:10px}.row{margin-top:10px;flex-direction:row}.die{width:48px;height:48px;padding:6px}#hint{min-height:0;font-size:13px}aside{gap:9px}#scores{display:none}.key{font-size:11px}
+.layout{grid-template-columns:1fr 235px}.frame{width:min(100%,calc(100svh - 80px))}header{margin-bottom:8px}h1{font-size:30px}main{padding:6px 0}.controls{display:block;padding:10px}.row{margin-top:10px;flex-direction:row}.die{width:48px;height:48px}#hint{min-height:0;font-size:13px}aside{gap:9px}#scores{display:none}.key{font-size:11px}
 }
 #choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
 #choices label{display:flex;align-items:center;gap:6px;font-weight:600;border:1px solid #dad3c3;border-radius:10px;padding:10px 6px;cursor:pointer}
@@ -108,7 +106,7 @@ h1{font-size:32px}header{margin-bottom:12px}nav{gap:6px}button{padding:0 10px;fo
  50%{box-shadow:0 0 0 3px #fff6bd,0 0 0 6px #f5ab1c,0 0 18px 6px #ffcd4f99}
 }
 body:not(.moving) :is(.die.ready,.pawn.movable){animation:signal 1.25s ease-in-out infinite}
-.die.ready{background:#fff8cd;border-color:#146554}
+.die.ready{background:#ffedac66}
 .pair{gap:15px}
 .moving :is(.pawn,.tile,.die,#actions button){pointer-events:none}
 .moving .pawn.movable{background:none;outline:none;box-shadow:none}
@@ -453,10 +451,102 @@ function playPlan(plan){
  selected=null;lastTap=null;advance();render();
  animateMove(before,plan,from);
 }
+// Orthographic dice. The local +Z face is 1 and opposite faces sum to seven.
+const pipPatterns=['','5','19','159','1379','13579','134679'];
+const poses=[null,[0,0],[0,-1],[1,0],[-1,0],[0,1],[0,2]];
+const diceButtons=[...document.querySelectorAll('.die')];
+for(const button of diceButtons){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=320;
+ canvas.setAttribute('aria-hidden','true');
+ button.append(canvas);
+}
+function drawDie(index,rx,ry,spin,lift){
+ const ctx=diceButtons[index].firstChild.getContext('2d');
+ const dir=index?1:-1;
+ const sin=Math.sin,cos=Math.cos;
+ function rotate(x,y,z){
+  [x,z]=[x*cos(ry)+z*sin(ry),z*cos(ry)-x*sin(ry)];
+  [y,z]=[y*cos(rx)-z*sin(rx),z*cos(rx)+y*sin(rx)];
+  [x,y]=[x*cos(spin)-y*sin(spin),y*cos(spin)+x*sin(spin)];
+  const tilt=dir*.25;
+  [x,z]=[x*cos(tilt)+z*sin(tilt),z*cos(tilt)-x*sin(tilt)];
+  return [x,y*cos(-.29)-z*sin(-.29),z*cos(-.29)+y*sin(-.29)];
+ }
+ ctx.resetTransform();
+ ctx.clearRect(0,0,320,320);
+ ctx.translate(160,160);
+ ctx.scale(60,60);
+ ctx.save();
+ ctx.translate(.06,1.06);
+ ctx.scale(1.65+lift*.15,.58+lift*.16);
+ const shadow=ctx.createRadialGradient(0,0,0,0,0,1);
+ shadow.addColorStop(0,'rgba(45,27,9,'+(.52-lift*.34)+')');
+ shadow.addColorStop(1,'rgba(45,27,9,0)');
+ ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);
+ ctx.restore();
+ ctx.translate(dir*.22*lift,-.09-.98*lift);
+ const x=rotate(1,0,0),y=rotate(0,1,0),z=rotate(0,0,1);
+ const neg=v=>v.map(k=>-k);
+ const faces=[[1,z,x,y],[6,neg(z),neg(x),y],[2,x,neg(z),y],[5,neg(x),z,y],[3,y,x,neg(z)],[4,neg(y),x,z]];
+ // Round the silhouette by stroking the projected inner cube with round joins.
+ ctx.lineJoin='round';
+ for(const [,n,u,v] of faces){
+  if(n[2]<=0)continue;
+  ctx.beginPath();
+  for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   ctx.lineTo(.81*(n[0]+a*u[0]+b*v[0]),.81*(n[1]+a*u[1]+b*v[1]));
+  }
+  ctx.closePath();
+  ctx.fillStyle=ctx.strokeStyle='#d1b994';ctx.lineWidth=.39;ctx.fill();ctx.stroke();
+ }
+ for(const [value,n,u,v] of faces){
+  if(n[2]<.001)continue;
+  ctx.save();
+  ctx.transform(u[0],u[1],v[0],v[1],n[0],n[1]);
+  const light=Math.min(1,Math.max(0,.24+.78*n[2]-.18*n[0]-.29*n[1]));
+  const ivory=level=>'rgb('+[163,135,100].map((c,i)=>Math.round(c+([255,252,239][i]-c)*Math.min(1,level))).join(',')+')';
+  const fill=ctx.createLinearGradient(-1,-1,1,1);
+  fill.addColorStop(0,ivory(light+.20));fill.addColorStop(1,ivory(light-.09));
+  ctx.beginPath();ctx.roundRect(-.975,-.975,1.95,1.95,.26);
+  ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=.032;
+  ctx.strokeStyle=ivory(light+.09);ctx.stroke();
+  for(const dot of pipPatterns[value]){
+   const a=((dot-1)%3-1)*.545,b=(Math.floor((dot-1)/3)-1)*.545;
+   const ink=ctx.createRadialGradient(a+.045,b+.07,0,a,b,.186);
+   ink.addColorStop(0,'#425464');ink.addColorStop(.75,'#192c39');ink.addColorStop(1,'#091621');
+   ctx.beginPath();ctx.arc(a,b,value===1 ? .225 : .183,0,Math.PI*2);
+   ctx.strokeStyle=ivory(light+.22);ctx.lineWidth=.045;ctx.stroke();
+   ctx.fillStyle=ink;ctx.fill();
+  }
+  ctx.restore();
+ }
+}
+function restDie(i,value){
+ const [x,y]=poses[value];
+ drawDie(i,x*Math.PI/2,y*Math.PI/2,i ? .045 : -.045,0);
+}
+function tumble(i,from,to){
+ const dir=i?1:-1,angle=Math.PI/2;
+ const [a,b]=poses[from],[x,y]=poses[to];
+ const start=performance.now(),duration=760+i*80;
+ return new Promise(resolve=>{
+  function frame(now){
+   const t=Math.max(0,(now-start)/duration);
+   if(t>=1){restDie(i,to);resolve();return}
+   const arc=(start,end)=>t<start||t>end?0:4*(t-start)*(end-t)/(end-start)**2;
+   const lift=arc(0,.56)+.36*arc(.56,.84)+.09*arc(.84,1);
+   const k=1-(1-t)**1.65;
+   drawDie(i,(a+(x-a+8)*k)*angle,(b+(y-b+dir*4)*k)*angle,dir*(.045+.85*Math.sin(k*Math.PI)),lift);
+   requestAnimationFrame(frame);
+  }
+  frame(start);
+ });
+}
 function rollDice(){
  if(busy)return;
  if(!state||!['opening','roll'].includes(state.phase))return;
- const before=centers(),previous=state.pieces.slice();
+ const before=centers(),previous=state.pieces.slice(),oldDice=state.dice;
  const s=state;
  history=[];selected=null;lastTap=null;
  const [a,b]=s.dice=[1,2].map(()=>1+Math.floor(Math.random()*6));
@@ -479,18 +569,9 @@ function rollDice(){
  }
  render();
  if(reduced())return;
- const rolls=[...document.querySelectorAll('.die')].map((el,i)=>{
-  const dir=i?1:-1;
-  return el.animate([
-   {transform:'none'},
-   {transform:'translate('+dir*8+'px,-16px) perspective(240px) rotateX(210deg) rotateZ('+dir*105+'deg)'},
-   {transform:'translateY(3px) perspective(240px) rotateX(360deg) rotateZ('+dir*190+'deg)'},
-   {transform:'translateY(-6px) perspective(240px) rotateX(545deg) rotateZ('+dir*310+'deg)'},
-   {transform:'perspective(240px) rotateX(720deg) rotateZ('+dir*360+'deg)'}
-  ],{duration:520+i*70,easing:'ease-out'});
- });
+ const rolls=diceButtons.map((el,i)=>({finished:tumble(i,oldDice[i],s.dice[i])}));
  for(const [i,el] of pawnNodes()){
-  if(s.pieces[i]===-1 && previous[i]>=0)rolls.push(flyBack(el,before.get(i),590));
+  if(s.pieces[i]===-1 && previous[i]>=0)rolls.push(flyBack(el,before.get(i),840));
  }
  lockMotion(rolls);
 }
@@ -577,8 +658,7 @@ function render(){
  $('undo').disabled=!history.length;
  document.querySelectorAll('.die').forEach((el,index)=>{
   const value=s.dice[index];
-  const dots=['','5','19','159','1379','13579','134679'][value];
-  el.innerHTML=[...dots].map(d=>`<i style="grid-area:${Math.ceil(d/3)}/${(d-1)%3+1}"></i>`).join('');
+  restDie(index,value);
   el.disabled=!rolling;
   el.classList.toggle('ready',rolling);
   el.setAttribute('aria-label','Roll both dice. Die '+(index+1)+' shows '+value);
