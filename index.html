@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pachisi">
-<title>Pachisi · Free play</title>
+<title>Pachisi · Pass &amp; Play</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f0e3;color:#243643;font:15px system-ui,sans-serif}
@@ -21,23 +21,23 @@ button:active{filter:brightness(.93)}
 .frame:before{content:'';position:absolute;inset:1%;border:1px solid #d6ad65;border-radius:9px;pointer-events:none}
 #board{position:relative;aspect-ratio:1;background:#fff7e5;isolation:isolate;user-select:none;-webkit-user-select:none}
 .tile{position:absolute;padding:0;min-height:0;border-radius:0;display:grid;place-items:center;border:0;background:transparent}
-.square{width:6.6667%;height:6.6667%;box-shadow:inset 0 0 0 .6px #b7a88c}
+.square{width:5.26316%;height:5.26316%;box-shadow:inset 0 0 0 .6px #b7a88c}
 .tile.suggested{outline:2px solid #16665b;outline-offset:-2px;box-shadow:inset 0 0 0 4px #acf3d6}
 .suggested:after{content:attr(data-steps);position:absolute;display:grid;place-items:center;width:72%;max-width:30px;aspect-ratio:1;border-radius:50%;background:#105549;color:white;font:bold clamp(12px,2vw,18px) system-ui;box-shadow:0 0 0 1px white;pointer-events:none;z-index:6}
 .suggested.occupied:after{right:0;top:0;width:53%;font-size:clamp(10px,1.5vw,14px)}
 .square svg:has(path[transform]){opacity:.45}
 .square svg{width:74%;height:74%}
-.base{width:40%;height:40%;background-color:var(--c);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='white' opacity='.19' d='M18 0Q18 18 36 18Q18 18 18 36Q18 18 0 18Q18 18 18 0Z'/%3E%3Ccircle cx='18' cy='18' r='2' fill='white' opacity='.22'/%3E%3C/svg%3E");background-size:16.666%}
+.base{width:42.10526%;height:42.10526%;background-color:var(--c);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath fill='none' stroke='white' opacity='.19' d='M18 0Q18 18 36 18Q18 18 18 36Q18 18 0 18Q18 18 18 0Z'/%3E%3Ccircle cx='18' cy='18' r='2' fill='white' opacity='.22'/%3E%3C/svg%3E");background-size:16.666%}
 .base:before,.base:after{content:'';position:absolute;inset:5%;border:1px solid #fff5ca99;border-radius:5%}
 .base:after{inset:15%;background:#fff5db;border-radius:30%;box-shadow:0 0 0 3px #fff5db66,inset 0 0 0 4px #fff5db,inset 0 0 0 5px var(--c)}
 .socket{position:absolute;width:12%;height:12%;border-radius:50%;background:var(--c);opacity:.18;z-index:1}
-.center{width:20%;height:20%;background:conic-gradient(from 45deg,#e9ab23 25%,#288263 0 50%,#cf4840 0 75%,#3476b9 0)}
+.center{width:15.78947%;height:15.78947%;background:conic-gradient(from 45deg,#3476b9 25%,#e9ab23 0 50%,#288263 0 75%,#cf4840 0)}
 .center svg{width:75%;height:75%}
-.pawn{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:6.55%;height:6.55%;min-height:0;background:none;border:none;padding:0;z-index:3;border-radius:50%}
+.pawn{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);width:5.23%;height:5.23%;min-height:0;background:none;border:none;padding:0;z-index:3;border-radius:50%}
 .pawn.reserve{width:11%;height:11%}
 .pawn svg,.mini{width:100%;height:100%;filter:drop-shadow(0 2px 1px #30241455);overflow:visible}
 .pawn.selected{outline:3px solid #172c42;background:#fff8d8;z-index:5;box-shadow:0 0 0 5px white}
-.pawn.paired{width:3.33333%;height:6.66667%;border-radius:25%}
+.pawn.paired{width:2.63158%;height:5.26316%;border-radius:25%}
 .pawn.paired:before{inset:0}
 .paired svg{width:130%;height:auto;position:absolute;pointer-events:none}
 .paired.selected{outline:2px solid #172c42;box-shadow:none}
@@ -80,18 +80,47 @@ h1{font-size:32px}header{margin-bottom:12px}nav{gap:6px}button{padding:0 10px;fo
 @media(orientation:landscape) and (max-height:600px){
 .layout{grid-template-columns:1fr 235px}.frame{width:min(100%,calc(100svh - 80px))}header{margin-bottom:8px}h1{font-size:30px}main{padding:6px 0}.controls{display:block;padding:10px}.row{margin-top:10px;flex-direction:row}.die{width:48px;height:48px;padding:6px}#hint{min-height:0;font-size:13px}aside{gap:9px}#scores{display:none}.key{font-size:11px}
 }
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+#choices label{display:flex;align-items:center;gap:6px;font-weight:600;border:1px solid #dad3c3;border-radius:10px;padding:10px 6px;cursor:pointer}
+#choices label:has(:checked){background:#f4edda;border-color:#85795b}
+#choices input{margin-left:auto;width:18px;height:18px;accent-color:#243643}
+#start{background:#243643;color:white}
+[hidden]{display:none!important}
+.pawn.movable{background:#fff3b3;outline:2px solid #205c49;box-shadow:0 0 0 4px #ffdb75}
+.die:disabled{opacity:1;cursor:default}
+.pawn:before{inset:0}
+.pawn.selected{outline-width:2px;box-shadow:0 0 0 3px white}
+.suggested:after{width:82%}
+.center.suggested:after{width:45%}
+@media(max-width:560px){.suggested:after{font-size:11px}.controls{min-height:125px}}
+#actions{display:flex;gap:6px;flex-wrap:wrap}
+#actions button{margin-top:8px;background:#105549;color:white;padding:0 12px;border:0}
+#actions button:only-child{min-width:100px}
+@media(max-width:560px){#actions button{padding:0 8px}}
 </style></head>
 <body><main><header><h1>Pachisi<span>.</span></h1><nav><button id="undo" aria-label="Undo">↶ Undo</button><button id="reset">New game</button></nav></header>
 <div class="layout"><div class="frame"><div id="board" aria-label="Pachisi board"></div></div>
-<aside><section class="card controls"><div><small>Free play</small><h2 id="title">Your table</h2><p id="hint" aria-live="polite"></p></div>
+<aside><section class="card controls"><div><small id="phase">Pass & play</small><h2 id="title">Your table</h2><p id="hint" aria-live="polite"></p><div id="actions"></div></div>
 <div class="row"><div><div class="pair"><button class="die" type="button"></button><button class="die" type="button"></button></div><output id="total"></output></div></div></section>
 <section class="card" id="scores"></section><div class="key" id="key"></div><div id="offline" class="key" role="status"></div><div id="warning" hidden>Saving is unavailable in this browser.</div></aside></div>
-<dialog id="popup"><h2 id="question"></h2><div id="choices"></div><button id="cancel">Cancel</button></dialog>
+<dialog id="popup"><h2>Who’s playing?</h2><p>Choose 2–4 colors. Each player rolls for first turn.</p><div id="choices"></div><button id="start">Start game</button><button id="cancel">Cancel</button></dialog>
 </main><script>
 const names=['Red','Blue','Yellow','Green'],colors=['#cf4840','#3476b9','#e9ab23','#288263'];
-const path=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
-const starts=[0,13,26,39], safe=[0,8,13,21,26,34,39,47], bases=[[0,0],[0,9],[9,9],[9,0]];const lanes=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
-const $=id=>document.getElementById(id), board=$('board'), key='pachisi-table-v2';
+const order=[0,3,2,1], starts=[0,51,34,17], bases=[[0,0],[0,11],[11,11],[11,0]];
+const range=n=>Array.from({length:n},(_,i)=>i);
+function rotate([r,c],n){
+ for(let k=0;k<n;k++) [r,c]=[18-c,r];
+ return [r,c];
+}
+const arm=[...range(4).map(i=>[4+i,8]),...range(8).map(i=>[8,7-i]),[9,0],...range(4).map(i=>[10,i])];
+const path=range(4).flatMap(q=>arm.map(cell=>rotate(cell,q)));
+const lanes=starts.map(start=>range(7).map(i=>rotate([1+i,9],start/17)));
+const safe=i=>[0,7,12].includes(i%17);
+const HOME=71, owner=i=>Math.floor(i/4), team=p=>range(4).map(j=>4*p+j);
+const routes=starts.map((start,p)=>[...range(64).map(i=>String(path[(start+i)%68])),...lanes[p].map(String),'home']);
+const safety=new Set(path.filter((_,i)=>safe(i)).map(String));
+const position=(i,n)=>n<0?'b'+owner(i):routes[owner(i)][n];
+const $=id=>document.getElementById(id),board=$('board'),key='pachisi-classic-v1';
 const svg=body=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+body+'</svg>';
 const star=svg('<circle cx="24" cy="24" r="21" fill="#294357"/><path fill="#ffe085" d="M24 5 29 17 43 17 32 26 36 40 24 32 12 40 16 26 5 17 19 17Z"/>');
 const arrow=angle=>svg('<path transform="rotate('+angle+' 24 24)" d="M8 24H39M26 11L39 24 26 37" stroke="#273d4c" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>');
@@ -104,28 +133,7 @@ function pawn(p){
  <path d="M17 11Q18 6 23 6M20 27Q19 33 15 36" fill="none" stroke="#fff" opacity=".65" stroke-linecap="round" stroke-width="3.4"/>
  <path d="M29 26Q31 34 37 37Q31 41 20 41Q32 38 29 26M33 10Q34 20 21 21Q30 18 33 10" fill="#000" opacity=".2"/>`);
 }
-const fresh=()=>({pieces:Array.from({length:16},(_,i)=>'b'+Math.floor(i/4)),die:5,second:3,rolled:false,rollId:0,used:false,spent:[],history:[]});
-let state=fresh(),selected=null;
-try{
- const saved=JSON.parse(localStorage.getItem(key));
- if(saved?.pieces?.length===16)state=saved;
- else{
- const old=JSON.parse(localStorage.getItem('pachisi-v1'));
- if(old?.pieces?.flat().length===16){
- state.pieces=old.pieces.flat().map((n,i)=>{
- const p=Math.floor(i/4);
- return n===-1?'b'+p:n===57?'home':String(n<52?path[(starts[p]+n)%52]:lanes[p][n-52]);
- });
- if(old.roll){state.die=old.roll;state.rolled=true}
- }
- }
-}catch{}
-state.second ??= 3;
-state.rollId ??= 0;
-state.used ??= false;
-state.spent ??= [];
-state.bonus ??= bonusPlayers();
-const pct=x=>x/15*100+'%';
+const pct=x=>x/19*100+'%';
 const places=new Map(), tiles=new Map();
 function tile(id,r,c,size,kind,label,html,style=''){
  const el=document.createElement('button');
@@ -140,187 +148,243 @@ function tile(id,r,c,size,kind,label,html,style=''){
 }
 bases.forEach(([r,c],p)=>{
  const sockets=[0,1,2,3].map(i=>`<i class="socket" style="width:24%;height:24%;left:${23+i%2*30}%;top:${23+Math.floor(i/2)*30}%"></i>`).join('');
- tile('b'+p,r,c,6,'base',names[p]+' starting area',sockets,'--c:'+colors[p]);
+ tile('b'+p,r,c,8,'base',names[p]+' starting area',sockets,'--c:'+colors[p]);
 });
 path.forEach(([r,c],i)=>{
- const [y,x]=path[(i+1)%52],angle=Math.atan2(y-r,x-c)*180/Math.PI;
- const marked=safe.includes(i),entry=starts.indexOf(i);
- tile(String([r,c]),r,c,1,'square',(marked?'Safe space ':'Track ')+(i+1),marked?star:[2,6,11].includes(i%13)?arrow(angle):'',entry<0?'':'background:'+colors[entry]+'55');
+ const [y,x]=path[(i+1)%68],angle=Math.atan2(y-r,x-c)*180/Math.PI;
+ const marked=safe(i),entry=starts.indexOf(i);
+ tile(String([r,c]),r,c,1,'square',(marked?'Safe space ':'Track ')+(i+1),marked?star:[2,5,10,14].includes(i%17)?arrow(angle):'',entry<0?'':'background:'+colors[entry]+'55');
 });
-lanes.forEach((lane,p)=>lane.forEach(([r,c],j)=>tile(String([r,c]),r,c,1,'square',names[p]+' lane '+(j+1),j===2?arrow(p*90):'','background:'+colors[p]+'80')));
-tile('home',6,6,3,'center','Home',svg('<circle cx="24" cy="24" r="22" fill="#243643" stroke="#ffdf96"/>'+Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 24 24)" d="M24 5Q17 15 24 21Q31 15 24 5" fill="#ffe2a0"/>`).join('')+'<circle cx="24" cy="24" r="6" fill="#efa62d"/>'));
-$('key').innerHTML=star+' Safe space &nbsp; '+arrow(0)+' Suggested route';
-function choose(title,options){
- $('question').textContent=title;
- $('choices').replaceChildren();
- for(const [label,action] of options){
- const btn=document.createElement('button');
- btn.innerHTML=label;
- btn.onclick=()=>{$('popup').close();action()};
- $('choices').append(btn);
- }
- $('popup').showModal();
-}
-$('cancel').onclick=()=>$('popup').close();
-const nameOf=i=>names[Math.floor(i/4)]+' pawn '+(i%4+1);
+lanes.forEach((lane,p)=>lane.forEach(([r,c],j)=>tile(String([r,c]),r,c,1,'square',names[p]+' lane '+(j+1),j===3?arrow(90+p*90):'','background:'+colors[p]+'80')));
+tile('home',8,8,3,'center','Home',svg('<circle cx="24" cy="24" r="22" fill="#243643" stroke="#ffdf96"/>'+Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30} 24 24)" d="M24 5Q17 15 24 21Q31 15 24 5" fill="#ffe2a0"/>`).join('')+'<circle cx="24" cy="24" r="6" fill="#efa62d"/>'));
+$('key').innerHTML=star+' Safe space &nbsp; '+arrow(0)+' Direction';
+const nameOf=i=>names[owner(i)]+' pawn '+(i%4+1);
 const isArea=id=>id==='home'||id.startsWith('b');
-const full=id=>!isArea(id)&&state.pieces.filter(v=>v===id).length>=2;
-let firstTap;
-function interact(id,piece){
- const last=firstTap;
- firstTap=null;
- if(piece!==undefined && isArea(id)){
- const now=performance.now();
- if(selected===piece && last?.piece===piece && now-last.time<450){
- id=String(path[starts[Math.floor(piece/4)]]);
- }else if(selected===null)firstTap={piece,time:now};
- }
- if(selected!==null){
- if(state.pieces[selected]!==id){
- if(full(id)){
- $('hint').textContent='Two pawns already occupy that square. Choose another square.';
- return;
- }
- state.history.push([selected,state.pieces[selected],state.rollId,state.used,state.spent]);
- const move=suggestions(selected).find(move=>move.id===id);
- if(move)state.spent=[...state.spent,...move.cost];
- if(state.rolled)state.used=true;
- if(state.history.length>100)state.history.shift();
- state.pieces[selected]=id;
- }
- selected=null;
- }else{
- const group=state.pieces.flatMap((v,i)=>v===id?[i]:[]);
- if(piece!==undefined)selected=piece;
- else if(group.length===1)selected=group[0];
- else if(group.length>1)return choose('Choose a pawn',group.map(i=>['<span class="mini">'+pawn(Math.floor(i/4))+'</span>'+nameOf(i),()=>{selected=i;render()}]));
- }
- render();
+function fresh(players){
+ return {players,turn:players[0],pieces:Array(16).fill(-1),dice:[1,1],moves:[],bonuses:[],
+  streak:0,phase:'opening',contenders:players,results:[],pairs:[],message:'Highest roll starts.',four:false};
 }
-// Rotate the shared track so each route turns inward at its own lane.
-const routes=starts.map((start,p)=>[
- ...Array.from({length:path.length},(_,i)=>String(path[(start+i+path.length-1)%path.length])),
- ...lanes[p].map(String),'home'
-]);
-function bonusPlayers(){
- return names.map((_,p)=>state.die===state.second &&
-  state.pieces.slice(4*p,4*p+4).every(id=>!id.startsWith('b')));
-}
-function remaining(p){
- const moves=[state.die,state.second];
- if(state.bonus?.[p])moves.push(7-state.die,7-state.die);
- for(const step of state.spent || []){
-  const index=moves.indexOf(step);
-  if(index!==-1)moves.splice(index,1);
- }
- return moves;
-}
-function blockade(id){
- if(isArea(id))return false;
- return names.some((_,p)=>state.pieces.slice(p*4,p*4+4).filter(pos=>pos===id).length>=2);
-}
-function suggestions(piece){
- if(!state.rolled)return [];
- const p=Math.floor(piece/4),pos=state.pieces[piece],moves=remaining(p);
- if(pos.startsWith('b')){
-  const id=String(path[starts[p]]);
-  const cost=moves.includes(5)?[5]:moves.length===2 && moves[0]+moves[1]===5?moves:null;
-  return cost && !full(id)?[{id,steps:5,cost}]:[];
- }
- const route=routes[p],from=route.indexOf(pos);
- if(from<0)return [];
- const results=[];
- for(const steps of new Set(moves)){
-  const id=route[from+steps];
-  if(!id || full(id) || route.slice(from+1,from+steps+1).some(blockade))continue;
-  results.push({id,steps,cost:[steps]});
- }
- return results;
-}
-function showSuggestions(){
- for(const tile of tiles.values()){
-  tile.classList.remove('suggested','occupied');
-  delete tile.dataset.steps;
- }
- if(selected===null)return;
- for(const {id,steps} of suggestions(selected)){
-  const tile=tiles.get(id);
-  tile.dataset.steps=steps;
-  tile.classList.add('suggested');
-  tile.classList.toggle('occupied',state.pieces.includes(id));
- }
-}
-function render(){
- showSuggestions();
- board.querySelectorAll('.pawn').forEach(el=>el.remove());
- for(const [id,[r,c]] of places){
- const group=state.pieces.flatMap((v,i)=>v===id?[i]:[]);
- const base=isArea(id);
- const paired=!base&&group.length===2;
- const visible=base||group.length<=2?group:[group.includes(selected)?selected:group[0]];
- if(!group.length)continue;
- const cols=Math.max(2,Math.ceil(Math.sqrt(group.length))),spacing=(id==='home'?2.8:3.6)/cols;
- visible.forEach((i,k)=>{
- const el=document.createElement('button'),p=Math.floor(i/4);
- const y=id==='home'&&group.length===1?r:base?r+(Math.floor(k/cols)-(cols-1)/2)*spacing:r;
- const x=paired?c+(k-.5)*.5:id==='home'&&group.length===1?c:base?c+(k%cols-(cols-1)/2)*spacing:c;
- el.className='pawn'+(paired?' paired':base?' reserve':'')+(selected===i?' selected':'');
- el.style.cssText='top:'+pct(y)+';left:'+pct(x);
- if(id==='home'||(base&&cols>2))el.style.width=el.style.height=pct(spacing*.9);
- el.innerHTML=pawn(p);
- if(paired)el.firstChild.style.transform='translateY('+(k?18:-18)+'%)';
- el.setAttribute('aria-label',nameOf(i));
- el.onclick=()=>interact(id,!base&&group.length>2?undefined:i);
- board.append(el);
+let state=null,history=[],selected=null,choices=[],lastTap;
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved){state=saved.state;history=saved.history}
+}catch{}
+function occupants(pieces){
+ const map=new Map();
+ pieces.forEach((n,i)=>{
+  if(n<0||n===HOME)return;
+  const id=position(i,n);
+  if(!map.has(id))map.set(id,[]);
+  map.get(id).push(i);
  });
+ return map;
+}
+// A split blockade may not regroup farther along the board in the same turn.
+function rememberPairs(s){
+ for(const pair of occupants(s.pieces).values()){
+  if(pair.length===2 && owner(pair[0])===s.turn && !s.pairs.some(a=>a[0]===pair[0]&&a[1]===pair[1]))s.pairs.push(pair);
  }
- $('title').textContent=selected===null?'Your table':nameOf(selected);
- $('hint').textContent=selected===null?'Tap either die to roll. Tap a pawn, then a square. Double-tap a pawn at home to start.':'Tap a square, the center, or a starting area. Tap the pawn again to cancel.';
- if(selected!==null && state.rolled){
-  const p=Math.floor(selected/4),moves=remaining(p);
-  if(state.pieces[selected].startsWith('b')){
-   $('hint').textContent=full(String(path[starts[p]]))?'Entry square full.':suggestions(selected).length?'Use 5 to enter on the marked square.':'Entry needs a 5 on one die or a total of 5.';
-  }else{
-   $('hint').textContent=moves.length?(state.bonus[p]?'Doubles · ':'Moves left · ')+moves.join(' · ')+(suggestions(selected).length?'':' — no suggested landing.'):'All moves used. You can still move freely.';
+}
+function candidates(s){
+ const p=s.turn,route=routes[p],map=occupants(s.pieces),out=[];
+ const entry=map.get(route[0])||[];
+ const five=s.moves.indexOf(5);
+ const sum=s.moves.length===2 && s.moves[0]+s.moves[1]===5;
+ if(s.phase==='move' && entry.length<2 && (five>=0||sum)){
+  const waiting=team(p).filter(i=>s.pieces[i]===-1);
+  if(waiting.length)return waiting.map(i=>({i,to:0,steps:5,take:sum?2:1,hit:owner(entry[0])!==p?entry[0]:undefined}));
+ }
+ for(const i of team(p)){
+  const n=s.pieces[i];
+  if(n<0||n===HOME)continue;
+  for(const steps of new Set(s.moves)){
+   const to=n+steps;
+   if(to>HOME || route.slice(n+1,to+1).some(id=>map.get(id)?.length===2))continue;
+   const dest=route[to],other=map.get(dest)?.[0];
+   if(other!==undefined){
+    if(owner(other)!==p && safety.has(dest))continue;
+    if(owner(other)===p && s.pairs.some(pair=>pair.includes(i)&&pair.includes(other)))continue;
+   }
+   out.push({i,to,steps,take:1,hit:owner(other)!==p?other:undefined});
   }
  }
- $('scores').innerHTML=names.map((n,p)=>`<div class="line"><span class="mini">${pawn(p)}</span>${n}<span class="score">${state.pieces.slice(p*4,p*4+4).filter(id=>id==='home').length} / 4 home</span></div>`).join('');
- $('undo').disabled=!state.history.length;
- document.querySelectorAll('.die').forEach((el,index)=>{
- const value=index?state.second:state.die;
- const dots=['','5','19','159','1379','13579','134679'][value];
- el.innerHTML=[...dots].map(d=>`<i style="grid-area:${Math.ceil(d/3)}/${(d-1)%3+1}"></i>`).join('');
- el.classList.toggle('used',state.used);
- el.setAttribute('aria-label','Roll both dice. Die '+(index+1)+' shows '+value+(state.used?', roll used':''));
- });
- $('total').textContent=(state.used?'Used · ':'Total · ')+(state.die+state.second);
- try{localStorage.setItem(key,JSON.stringify(state))}catch{$('warning').hidden=false}
+ return out;
 }
-document.querySelectorAll('.die').forEach(button=>button.onclick=rollDice);
-function rollDice(){
- state.rollId++;
- state.used=false;
- state.die=1+Math.floor(Math.random()*6);
- state.second=1+Math.floor(Math.random()*6);
- state.rolled=true;
- state.spent=[];
- state.bonus=bonusPlayers();
- render();
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('.die').forEach(el=>el.animate([{transform:'rotate(-24deg) scale(.8)'},{transform:'rotate(15deg) translateY(-8px)'},{transform:'none'}],280));
-};
-$('undo').onclick=()=>{
- const [i,id,rollId,wasUsed,spent]= state.history.at(-1);
- if(full(id)){
- $('hint').textContent='Cannot undo into a full square.';
- return;
+function apply(s,m){
+ const next={...s,pieces:s.pieces.slice(),moves:s.moves.slice(),pairs:s.pairs.slice(),bonuses:s.bonuses.slice()};
+ next.moves.splice(m.take===2?0:next.moves.indexOf(m.steps),m.take);
+ next.pieces[m.i]=m.to;
+ if(m.hit!==undefined){next.pieces[m.hit]=-1;next.bonuses.push(20)}
+ if(m.to===HOME)next.bonuses.push(10);
+ rememberPairs(next);
+ return next;
+}
+// Look ahead before offering a first step, so a choice can't waste a playable die.
+function legal(s){
+ if(!s.moves.length)return [];
+ const options=candidates(s);
+ if(s.moves.length===1)return options;
+ function completes(t){
+  return !t.moves.length || candidates(t).some(m=>completes(apply(t,m)));
  }
- state.history.pop();
- if(rollId===state.rollId){state.used=wasUsed;state.spent=spent || [];}
- state.pieces[i]=id;selected=null;render();
-};
-$('reset').onclick=()=>choose('Reset the board?',[['Start a new game',()=>{state=fresh();selected=null;render()}]]);
+ const complete=options.filter(m=>completes(apply(s,m)));
+ return complete.length||s.four?complete:options;
+}
+function advance(){
+ const s=state;
+ if(team(s.turn).every(i=>s.pieces[i]===HOME)){s.phase='won';return}
+ if(legal(s).length)return;
+ if(s.moves.length)s.message+=s.four?' Cannot play all four moves.':' No legal move.';
+ s.moves=[];s.four=false;
+ while(s.bonuses.length){
+  s.phase='bonus';s.moves=[s.bonuses.shift()];
+  if(legal(s).length)return;
+  s.message+=' '+s.moves[0]+'-space bonus forfeited.';
+  s.moves=[];
+ }
+ s.phase='roll';
+ if(!s.streak){
+  s.turn=s.players[(s.players.indexOf(s.turn)+1)%s.players.length];
+  s.pairs=[];
+ }
+}
+function opening(s,a,b){
+ s.results.push({player:s.turn,value:a+b});
+ s.message=s.results.map(r=>names[r.player]+' '+r.value).join(' · ');
+ if(s.results.length<s.contenders.length){s.turn=s.contenders[s.results.length];return}
+ const high=Math.max(...s.results.map(r=>r.value));
+ s.contenders=s.results.filter(r=>r.value===high).map(r=>r.player);
+ s.turn=s.contenders[0];s.results=[];
+ if(s.contenders.length===1){s.phase='roll';s.message+=' — '+names[s.turn]+' starts.'}
+ else s.message+=' — tie. Roll again.';
+}
+function rollDice(){
+ if(!state||!['opening','roll'].includes(state.phase))return;
+ const s=state;
+ history=[];selected=null;lastTap=null;
+ const [a,b]=s.dice=[1,2].map(()=>1+Math.floor(Math.random()*6));
+ if(s.phase==='opening')opening(s,a,b);
+ else{
+  const p=s.turn;
+  s.streak=a===b?s.streak+1:0;
+  s.message=names[p]+' rolled '+a+' and '+b+'.';
+  if(s.streak===3){
+   const lead=team(p).filter(i=>s.pieces[i]>=0&&s.pieces[i]<HOME).sort((i,j)=>s.pieces[j]-s.pieces[i])[0];
+   s.message=names[p]+': third double. '+(lead===undefined?'Turn lost.':'Lead pawn returned to Start.');
+   if(lead!==undefined)s.pieces[lead]=-1;
+   s.streak=0;
+  }else{
+   s.phase='move';rememberPairs(s);
+   s.four=a===b && team(p).every(i=>s.pieces[i]>=0);
+   s.moves=s.four?[a,b,7-a,7-b]:[a,b];
+  }
+  advance();
+ }
+ render();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  document.querySelectorAll('.die').forEach(el=>el.animate([{transform:'rotate(-24deg) scale(.8)'},{transform:'rotate(15deg) translateY(-8px)'},{transform:'none'}],280));
+}
+function interact(id,piece){
+ if(!state || !choices.length)return;
+ const now=performance.now();
+ if(selected!==null && selected===piece && lastTap && now-lastTap<450 && state.pieces[piece]===-1)id=routes[state.turn][0];
+ const move=choices.find(m=>m.i===selected && position(m.i,m.to)===id);
+ if(move){
+  history.push(state);
+  state=apply(state,move);
+  state.message=move.hit!==undefined?names[state.turn]+' captured '+names[owner(move.hit)]+'. +20.':
+   move.to===HOME?names[state.turn]+' reached Home. +10.':state.phase==='bonus'?'Bonus taken.':'';
+  selected=null;lastTap=null;advance();
+ }else{
+  const pawnIndex=piece??choices.find(m=>position(m.i,state.pieces[m.i])===id)?.i;
+  selected=selected!==pawnIndex&&choices.some(m=>m.i===pawnIndex)?pawnIndex:null;
+  lastTap=now;
+ }
+ render();
+}
+function render(){
+ if(!state)return;
+ const s=state,p=s.turn;
+ choices=legal(s);
+ const locations=s.pieces.map((n,i)=>s.players.includes(owner(i))?position(i,n):null);
+ for(const [id,tile] of tiles){
+  const move=choices.find(m=>m.i===selected&&position(m.i,m.to)===id);
+  tile.classList.toggle('suggested',!!move);
+  tile.classList.toggle('occupied',locations.includes(id));
+  tile.dataset.steps=move?.steps??'';
+  tile.tabIndex=move?0:-1;
+ }
+ board.querySelectorAll('.pawn').forEach(el=>el.remove());
+ for(const [id,[r,c]] of places){
+  const group=locations.flatMap((v,i)=>v===id?[i]:[]);
+  const base=isArea(id),paired=!base&&group.length===2;
+  const cols=Math.max(2,Math.ceil(Math.sqrt(group.length))),spacing=(id==='home'?2.8:4.8)/cols;
+  group.forEach((i,k)=>{
+   const el=document.createElement('button'),p=owner(i);
+   const y=id==='home'&&group.length===1?r:base?r+(Math.floor(k/cols)-(cols-1)/2)*spacing:r;
+   const x=paired?c+(k-.5)*.5:id==='home'&&group.length===1?c:base?c+(k%cols-(cols-1)/2)*spacing:c;
+   const movable=choices.some(m=>m.i===i);
+   el.className='pawn'+(paired?' paired':'')+(base?' reserve':'')+(selected===i?' selected':movable&&selected===null?' movable':'');
+   el.style.cssText='top:'+pct(y)+';left:'+pct(x);
+   if(id==='home')el.style.width=el.style.height=pct(spacing*.9);
+   el.innerHTML=pawn(p);
+   if(paired)el.firstChild.style.transform='translateY('+(k?18:-18)+'%)';
+   el.setAttribute('aria-label',nameOf(i));
+   el.tabIndex=movable?0:-1;
+   el.onclick=()=>interact(id,i);
+   board.append(el);
+  });
+ }
+ const opening=s.phase==='opening',won=s.phase==='won',bonus=s.phase==='bonus',rolling=s.phase==='roll'||opening;
+ const enter=choices.some(m=>m.to===0);
+ $('phase').textContent=opening?'Roll for first':won?'Game over':bonus?(s.moves[0]===20?'Capture bonus':'Home bonus'):s.four?'Four-part doubles':s.streak?'Doubles · '+s.streak+' of 3':'Pass & play';
+ $('title').textContent=names[p]+(won?' wins!':'’s turn');
+ $('title').style.borderLeft='6px solid '+colors[p];
+ $('title').style.paddingLeft='10px';
+ const prompt=won?'All four pawns are home.':rolling?(s.streak?'Tap the dice to roll again.':'Tap either die to roll.'):
+  enter?'You must enter a pawn on 5.':bonus?'Move one pawn '+s.moves[0]+' spaces.':
+  'Moves left · '+s.moves.join(' · ')+'.';
+ $('hint').textContent=[s.message,prompt,rolling||won?'':selected===null?'Choose a highlighted pawn.':'Tap a numbered square.'].filter(Boolean).join(' ');
+ $('actions').replaceChildren();
+ for(const m of choices.filter(m=>m.i===selected)){
+  const button=document.createElement('button');
+  button.textContent=m.to===0?'Enter':(m.hit!==undefined?'Capture':m.to===HOME?'Home':'Move')+' '+m.steps;
+  button.onclick=()=>interact(position(m.i,m.to));
+  $('actions').append(button);
+ }
+ $('scores').innerHTML=s.players.map(q=>`<div class="line"><span class="mini">${pawn(q)}</span>${names[q]}<span class="score">${team(q).filter(i=>s.pieces[i]===HOME).length} / 4 home</span></div>`).join('');
+ $('undo').disabled=!history.length;
+ document.querySelectorAll('.die').forEach((el,index)=>{
+  const value=s.dice[index];
+  const dots=['','5','19','159','1379','13579','134679'][value];
+  el.innerHTML=[...dots].map(d=>`<i style="grid-area:${Math.ceil(d/3)}/${(d-1)%3+1}"></i>`).join('');
+  el.disabled=!rolling;
+  el.classList.toggle('used',!opening&&rolling);
+  el.setAttribute('aria-label','Roll both dice. Die '+(index+1)+' shows '+value);
+ });
+ $('total').textContent=rolling?'Tap to roll':won?'Finished':'Total · '+(s.dice[0]+s.dice[1]);
+ try{localStorage.setItem(key,JSON.stringify({state,history}))}catch{$('warning').hidden=false}
+}
+function setup(){
+ const active=state?.players||[0,2];
+ $('choices').innerHTML=names.map((name,p)=>`<label><span class="mini">${pawn(p)}</span>${name}<input type="checkbox" value="${p}" ${active.includes(p)?'checked':''}></label>`).join('');
+ const picked=()=>order.filter(p=>$('choices').querySelector('[value="'+p+'"]').checked);
+ $('choices').onchange=()=>{$('start').disabled=picked().length<2};
+ $('start').onclick=()=>{
+  if(picked().length<2)return;
+  state=fresh(picked());selected=null;history=[];lastTap=null;
+  $('popup').close();render();
+ };
+ $('cancel').hidden=!state;
+ $('popup').showModal();
+}
+$('popup').oncancel=e=>{if(!state)e.preventDefault()};
+$('cancel').onclick=()=>$('popup').close();
+$('reset').onclick=setup;
+$('undo').onclick=()=>{if(history.length){state=history.pop();selected=null;lastTap=null;render()}};
+document.querySelectorAll('.die').forEach(button=>button.onclick=rollDice);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('popup').open){selected=null;render()}});
-render();
+if(state)render();else setup();
 if(location.protocol!=='file:' && 'serviceWorker' in navigator){
  navigator.serviceWorker.register('./sw.js')
  .then(()=>navigator.serviceWorker.ready)
